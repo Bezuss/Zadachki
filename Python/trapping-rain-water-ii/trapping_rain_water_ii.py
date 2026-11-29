@@ -2,7 +2,7 @@ import heapq
 
 
 def trap_rain_water(grid):
-    if not grid or not grid[0]:
+    if len(grid) < 3 or len(grid[0]) < 3:
         return 0
     rows, cols = len(grid), len(grid[0])
     visited = [[False] * cols for _ in range(rows)]
@@ -19,11 +19,17 @@ def trap_rain_water(grid):
             nr, nc = r + dr, c + dc
             if 0 <= nr < rows and 0 <= nc < cols and not visited[nr][nc]:
                 visited[nr][nc] = True
-                total += height - grid[nr][nc]
+                total += max(0, height - grid[nr][nc])
                 heapq.heappush(heap, (max(height, grid[nr][nc]), nr, nc))
     return total
 
 
 if __name__ == "__main__":
-    grid = [[1, 4, 3, 1, 3, 2], [3, 2, 1, 3, 2, 4], [2, 3, 3, 2, 3, 1]]
-    print(trap_rain_water(grid))
+    tests = [
+        [[1, 4, 3, 1, 3, 2], [3, 2, 1, 3, 2, 4], [2, 3, 3, 2, 3, 1]],
+        [[3, 3, 3, 3, 3], [3, 2, 2, 2, 3], [3, 2, 1, 2, 3], [3, 2, 2, 2, 3], [3, 3, 3, 3, 3]],
+        [[5, 5], [5, 5]],
+        [],
+    ]
+    for grid in tests:
+        print(trap_rain_water(grid))
