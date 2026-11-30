@@ -1,36 +1,51 @@
-function countIslands(grid) {
-  const m = grid.length
-  const n = grid[0].length
-  const seen = grid.map(row => row.map(() => false))
-  let count = 0
-
-  function dfs(r, c) {
-    if (r < 0 || c < 0 || r >= m || c >= n) return
-    if (!grid[r][c] || seen[r][c]) return
-    seen[r][c] = true
-    dfs(r + 1, c)
-    dfs(r - 1, c)
-    dfs(r, c + 1)
-    dfs(r, c - 1)
+class DSU {
+  constructor(n) {
+    this.parent = Array.from({ length: n }, (_, i) => i)
+    this.rank = new Array(n).fill(0)
   }
 
-  for (let r = 0; r < m; r++) {
-    for (let c = 0; c < n; c++) {
-      if (grid[r][c] && !seen[r][c]) {
-        count++
-        dfs(r, c)
-      }
+  find(x) {
+    while (this.parent[x] !== x) {
+      this.parent[x] = this.parent[this.parent[x]]
+      x = this.parent[x]
     }
+    return x
   }
-  return count
+
+  union(a, b) {
+    const ra = this.find(a)
+    const rb = this.find(b)
+    if (ra === rb) return false
+    if (this.rank[ra] < this.rank[rb]) {
+      this.parent[ra] = rb
+    } else if (this.rank[ra] > this.rank[rb]) {
+      this.parent[rb] = ra
+    } else {
+      this.parent[rb] = ra
+      this.rank[ra]++
+    }
+    return true
+  }
 }
 
 function numIslands2(m, n, positions) {
-  const grid = Array.from({ length: m }, () => new Array(n).fill(0))
+  const dsu = new DSU(m * n)
+  const land = new Array(m * n).fill(false)
   const res = []
+  let count = 0
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+
   for (const [r, c] of positions) {
-    grid[r][c] = 1
-    res.push(countIslands(grid))
+    const id = r * n + c
+    land[id] = true
+    count++
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr
+      const nc = c + dc
+      const nid = nr * n + nc
+      if (land[nid] && dsu.union(id, nid)) count--
+    }
+    res.push(count)
   }
   return res
 }
