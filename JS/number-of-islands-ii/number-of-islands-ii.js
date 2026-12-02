@@ -31,30 +31,35 @@ class DSU {
 function numIslands2(m, n, positions) {
   const dsu = new DSU(m * n)
   const land = new Uint8Array(m * n)
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
   const res = []
   let count = 0
-  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 
   for (const [r, c] of positions) {
     const id = r * n + c
-    if (land[id]) {
-      res.push(count)
-      continue
-    }
-    land[id] = 1
-    count++
-    for (const [dr, dc] of dirs) {
-      const nr = r + dr
-      const nc = c + dc
-      if (nr < 0 || nc < 0 || nr >= m || nc >= n) continue
-      const nid = nr * n + nc
-      if (land[nid] && dsu.union(id, nid)) count--
+    if (!land[id]) {
+      land[id] = 1
+      count++
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr
+        const nc = c + dc
+        if (nr < 0 || nc < 0 || nr >= m || nc >= n) continue
+        const nid = nr * n + nc
+        if (land[nid] && dsu.union(id, nid)) count--
+      }
     }
     res.push(count)
   }
   return res
 }
 
-console.log(numIslands2(3, 3, [[0, 0], [0, 1], [1, 2], [2, 1]]))
-console.log(numIslands2(1, 1, [[0, 0]]))
-console.log(numIslands2(2, 2, [[0, 0], [0, 0], [1, 1], [0, 1]]))
+const tests = [
+  [3, 3, [[0, 0], [0, 1], [1, 2], [2, 1]]],
+  [1, 1, [[0, 0]]],
+  [2, 2, [[0, 0], [0, 0], [1, 1], [0, 1]]],
+  [3, 3, [[0, 0], [2, 2], [1, 1], [0, 1], [1, 2], [1, 0]]]
+]
+
+for (const [m, n, positions] of tests) {
+  console.log(JSON.stringify(numIslands2(m, n, positions)))
+}
