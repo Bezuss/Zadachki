@@ -68,9 +68,17 @@ function networkDelayTime(times, n, k) {
   for (let i = 1; i <= n; i++) {
     max = Math.max(max, dist[i]);
   }
-  return max;
+  return max === Infinity ? -1 : max;
 }
 
-console.log(networkDelayTime([[2, 1, 1], [2, 3, 1], [3, 4, 1]], 4, 2));
-console.log(networkDelayTime([[1, 2, 1]], 2, 1));
-console.log(networkDelayTime([[1, 2, 1]], 2, 2));
+const cases = [
+  { times: [[2, 1, 1], [2, 3, 1], [3, 4, 1]], n: 4, k: 2 },
+  { times: [[1, 2, 1]], n: 2, k: 1 },
+  { times: [[1, 2, 1]], n: 2, k: 2 },
+  { times: [[1, 2, 5], [1, 3, 1], [3, 2, 1]], n: 3, k: 1 },
+  { times: [], n: 1, k: 1 },
+];
+
+for (const { times, n, k } of cases) {
+  console.log(networkDelayTime(times, n, k));
+}
