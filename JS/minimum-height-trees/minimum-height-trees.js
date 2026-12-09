@@ -17,6 +17,12 @@ function height(graph, node, parent) {
   return best
 }
 
-const graph = buildGraph(4, [[1, 0], [1, 2], [1, 3]])
-console.log(height(graph, 0, -1))
-console.log(height(graph, 1, -1))
+function bruteForce(n, edges) {
+  const graph = buildGraph(n, edges)
+  const heights = graph.map((_, node) => height(graph, node, -1))
+  const lowest = Math.min(...heights)
+  return heights.flatMap((h, node) => (h === lowest ? [node] : []))
+}
+
+console.log(bruteForce(4, [[1, 0], [1, 2], [1, 3]]))
+console.log(bruteForce(6, [[3, 0], [3, 1], [3, 2], [3, 4], [5, 4]]))
