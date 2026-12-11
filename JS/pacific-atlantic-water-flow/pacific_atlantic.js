@@ -1,34 +1,38 @@
 const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-function flows(heights, sr, sc) {
+function pacificAtlantic(heights) {
   const rows = heights.length;
+  if (rows === 0) return [];
   const cols = heights[0].length;
-  const seen = new Set([sr * cols + sc]);
-  const stack = [[sr, sc]];
-  let pac = false;
-  let atl = false;
-  while (stack.length) {
-    const [r, c] = stack.pop();
-    if (r === 0 || c === 0) pac = true;
-    if (r === rows - 1 || c === cols - 1) atl = true;
+
+  const makeGrid = () => Array.from({ length: rows }, () => new Array(cols).fill(false));
+  const pacific = makeGrid();
+  const atlantic = makeGrid();
+
+  function dfs(seen, r, c) {
+    seen[r][c] = true;
     for (const [dr, dc] of dirs) {
       const nr = r + dr;
       const nc = c + dc;
       if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
-      if (seen.has(nr * cols + nc)) continue;
-      if (heights[nr][nc] > heights[r][c]) continue;
-      seen.add(nr * cols + nc);
-      stack.push([nr, nc]);
+      if (seen[nr][nc] || heights[nr][nc] < heights[r][c]) continue;
+      dfs(seen, nr, nc);
     }
   }
-  return pac && atl;
-}
 
-function pacificAtlantic(heights) {
+  for (let r = 0; r < rows; r++) {
+    dfs(pacific, r, 0);
+    dfs(atlantic, r, cols - 1);
+  }
+  for (let c = 0; c < cols; c++) {
+    dfs(pacific, 0, c);
+    dfs(atlantic, rows - 1, c);
+  }
+
   const res = [];
-  for (let r = 0; r < heights.length; r++) {
-    for (let c = 0; c < heights[0].length; c++) {
-      if (flows(heights, r, c)) res.push([r, c]);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (pacific[r][c] && atlantic[r][c]) res.push([r, c]);
     }
   }
   return res;
@@ -42,3 +46,4 @@ const grid = [
   [5, 1, 1, 2, 4],
 ];
 console.log(pacificAtlantic(grid));
+console.log(pacificAtlantic([[1]]));
