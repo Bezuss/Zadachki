@@ -26,12 +26,27 @@ public class AlienDictionary {
                 }
             }
         }
-        System.out.println(graph);
-        System.out.println(indegree);
-        return "";
+        Deque<Character> queue = new ArrayDeque<>();
+        for (Map.Entry<Character, Integer> e : indegree.entrySet()) {
+            if (e.getValue() == 0) {
+                queue.add(e.getKey());
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        while (!queue.isEmpty()) {
+            char c = queue.poll();
+            sb.append(c);
+            for (char next : graph.get(c)) {
+                if (indegree.merge(next, -1, Integer::sum) == 0) {
+                    queue.add(next);
+                }
+            }
+        }
+        return sb.toString();
     }
 
     public static void main(String[] args) {
         System.out.println(order(new String[]{"wrt", "wrf", "er", "ett", "rftt"}));
+        System.out.println(order(new String[]{"z", "x"}));
     }
 }
