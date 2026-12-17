@@ -20,10 +20,14 @@ class SnapshotArray {
 
   get(index, snapId) {
     const list = this.history[index];
-    for (let i = list.length - 1; i >= 0; i--) {
-      if (list[i][0] <= snapId) return list[i][1];
+    let lo = 0;
+    let hi = list.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (list[mid][0] <= snapId) lo = mid;
+      else hi = mid - 1;
     }
-    return 0;
+    return list[lo][1];
   }
 }
 
@@ -32,3 +36,5 @@ arr.set(0, 5);
 console.log(arr.snap());
 arr.set(0, 6);
 console.log(arr.get(0, 0));
+console.log(arr.snap());
+console.log(arr.get(0, 1));
