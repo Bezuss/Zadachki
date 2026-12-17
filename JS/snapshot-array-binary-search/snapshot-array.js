@@ -1,21 +1,29 @@
 class SnapshotArray {
   constructor(length) {
-    this.length = length;
-    this.current = new Array(length).fill(0);
-    this.snapshots = [];
+    this.history = Array.from({ length }, () => [[0, 0]]);
+    this.snapId = 0;
   }
 
   set(index, value) {
-    this.current[index] = value;
+    const list = this.history[index];
+    const last = list[list.length - 1];
+    if (last[0] === this.snapId) {
+      last[1] = value;
+    } else {
+      list.push([this.snapId, value]);
+    }
   }
 
   snap() {
-    this.snapshots.push([...this.current]);
-    return this.snapshots.length - 1;
+    return this.snapId++;
   }
 
   get(index, snapId) {
-    return this.snapshots[snapId][index];
+    const list = this.history[index];
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i][0] <= snapId) return list[i][1];
+    }
+    return 0;
   }
 }
 
