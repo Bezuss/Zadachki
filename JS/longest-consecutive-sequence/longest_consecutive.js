@@ -1,17 +1,21 @@
 function longestConsecutive(nums) {
-  if (nums.length === 0) return 0;
-  const sorted = [...nums].sort((a, b) => a - b);
-  let best = 1;
-  let run = 1;
-  for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i] === sorted[i - 1] + 1) {
-      run++;
-    } else {
-      run = 1;
-    }
-    best = Math.max(best, run);
+  const set = new Set(nums);
+  let best = 0;
+  for (const n of set) {
+    let len = 1;
+    while (set.has(n + len)) len++;
+    best = Math.max(best, len);
   }
   return best;
 }
 
-console.log(longestConsecutive([100, 4, 200, 1, 3, 2]));
+const cases = [
+  [100, 4, 200, 1, 3, 2],
+  [0, 3, 7, 2, 5, 8, 4, 6, 0, 1],
+  [],
+  [5],
+];
+
+for (const c of cases) {
+  console.log(c, longestConsecutive(c));
+}
