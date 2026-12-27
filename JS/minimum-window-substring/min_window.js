@@ -24,14 +24,25 @@ function minWindow(s, t) {
       const l = s[left]
       if (need.has(l)) {
         need.set(l, need.get(l) + 1)
-        if (need.get(l) > 0) missing++
+        if (need.get(l) === 1) missing++
       }
       left++
     }
   }
 
-  return s.slice(bestStart, bestStart + bestLen)
+  return bestLen === Infinity ? '' : s.slice(bestStart, bestStart + bestLen)
 }
 
-console.log(minWindow('ADOBECODEBANC', 'ABC'))
-console.log(minWindow('a', 'a'))
+const cases = [
+  ['ADOBECODEBANC', 'ABC'],
+  ['a', 'a'],
+  ['a', 'aa'],
+  ['aa', 'aa'],
+  ['abc', ''],
+  ['bbaa', 'aba'],
+  ['xyz', 'q']
+]
+
+for (const [s, t] of cases) {
+  console.log(`${s} | ${t} -> '${minWindow(s, t)}'`)
+}
