@@ -3,26 +3,35 @@ import java.util.*;
 public class WordBreakII {
 
     static List<String> wordBreak(String s, List<String> wordDict) {
-        List<String> result = new ArrayList<>();
         Set<String> words = new HashSet<>(wordDict);
-        build(s, 0, words, "", result);
-        return result;
+        Map<Integer, List<String>> memo = new HashMap<>();
+        return solve(s, 0, words, memo);
     }
 
-    static void build(String s, int start, Set<String> words, String current, List<String> result) {
+    static List<String> solve(String s, int start, Set<String> words, Map<Integer, List<String>> memo) {
+        if (memo.containsKey(start)) {
+            return memo.get(start);
+        }
+        List<String> result = new ArrayList<>();
         if (start == s.length()) {
-            result.add(current.trim());
-            return;
+            result.add("");
+            return result;
         }
         for (int end = start + 1; end <= s.length(); end++) {
             String piece = s.substring(start, end);
-            if (words.contains(piece)) {
-                build(s, end, words, current + " " + piece, result);
+            if (!words.contains(piece)) {
+                continue;
+            }
+            for (String rest : solve(s, end, words, memo)) {
+                result.add(rest.isEmpty() ? piece : piece + " " + rest);
             }
         }
+        memo.put(start, result);
+        return result;
     }
 
     public static void main(String[] args) {
         System.out.println(wordBreak("catsanddog", Arrays.asList("cat", "cats", "and", "sand", "dog")));
+        System.out.println(wordBreak("pineapplepenapple", Arrays.asList("apple", "pen", "applepen", "pine", "pineapple")));
     }
 }
