@@ -2,31 +2,37 @@ import java.util.*;
 
 public class WordBreakII {
 
-    static List<String> wordBreak(String s, List<String> wordDict) {
-        Set<String> words = new HashSet<>(wordDict);
-        int maxLen = 0;
+    private final String s;
+    private final Set<String> words;
+    private final boolean[] reachable;
+    private final Map<Integer, List<String>> memo = new HashMap<>();
+    private int maxLen;
+
+    private WordBreakII(String s, List<String> dict) {
+        this.s = s;
+        this.words = new HashSet<>(dict);
         for (String w : words) {
             maxLen = Math.max(maxLen, w.length());
         }
+        this.reachable = new boolean[s.length() + 1];
+        markReachable();
+    }
+
+    private void markReachable() {
         int n = s.length();
-        boolean[] reachable = new boolean[n + 1];
         reachable[n] = true;
         for (int i = n - 1; i >= 0; i--) {
-            for (int j = i + 1; j <= Math.min(n, i + maxLen); j++) {
+            int limit = Math.min(n, i + maxLen);
+            for (int j = i + 1; j <= limit; j++) {
                 if (reachable[j] && words.contains(s.substring(i, j))) {
                     reachable[i] = true;
                     break;
                 }
             }
         }
-        if (!reachable[0]) {
-            return new ArrayList<>();
-        }
-        Map<Integer, List<String>> memo = new HashMap<>();
-        return solve(s, 0, words, maxLen, reachable, memo);
     }
 
-    static List<String> solve(String s, int start, Set<String> words, int maxLen, boolean[] reachable, Map<Integer, List<String>> memo) {
+    private List<String> solve(int start) {
         if (memo.containsKey(start)) {
             return memo.get(start);
         }
@@ -44,7 +50,7 @@ public class WordBreakII {
             if (!words.contains(piece)) {
                 continue;
             }
-            for (String rest : solve(s, end, words, maxLen, reachable, memo)) {
+            for (String rest : solve(end)) {
                 result.add(rest.isEmpty() ? piece : piece + " " + rest);
             }
         }
@@ -52,9 +58,19 @@ public class WordBreakII {
         return result;
     }
 
+    static List<String> wordBreak(String s, List<String> wordDict) {
+        WordBreakII solver = new WordBreakII(s, wordDict);
+        if (!solver.reachable[0]) {
+            return new ArrayList<>();
+        }
+        return solver.solve(0);
+    }
+
     public static void main(String[] args) {
         System.out.println(wordBreak("catsanddog", Arrays.asList("cat", "cats", "and", "sand", "dog")));
         System.out.println(wordBreak("pineapplepenapple", Arrays.asList("apple", "pen", "applepen", "pine", "pineapple")));
         System.out.println(wordBreak("catsandog", Arrays.asList("cats", "dog", "sand", "and", "cat")));
+        System.out.println(wordBreak("aaaaaaaa", Arrays.asList("a", "aa", "aaa")).size());
+        System.out.println(wordBreak("", Arrays.asList("a")));
     }
 }
